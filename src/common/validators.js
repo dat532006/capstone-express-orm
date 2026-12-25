@@ -59,7 +59,10 @@ const integerText = (label, max) => {
     .pipe(z.number().min(1, message).max(max, message));
 };
 
-export const ageTextField = integerText("Tuổi", 120);
+export const ageTextField = z
+  .string("Tuổi là bắt buộc")
+  .trim()
+  .pipe(integerText("Tuổi", 120));
 
 export const imageParamsSchema = z.object({ hinh_id: integerText("Id ảnh", MAX_INT) });
 

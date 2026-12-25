@@ -97,7 +97,7 @@ test("sửa hồ sơ chỉ đổi họ tên và tuổi của chính mình", asyn
   const res = await put(
     an.token,
     ["ho_ten", " Nguyễn Văn An "],
-    ["tuoi", "30"],
+    ["tuoi", " 30 "],
     ["email", "moi@example.com"],
     ["mat_khau", "matkhaumoi"],
     ["nguoi_dung_id", String(binh.user.nguoi_dung_id)],
