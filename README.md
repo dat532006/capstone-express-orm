@@ -4,6 +4,13 @@ Back End API for a Pinterest-style image sharing app: register, log in, upload a
 
 **Built with:** Node.js, Express 5, Prisma 7, PostgreSQL 17, JWT, Multer, Zod. Front End: React 19, React Router, Vite.
 
+## Live demo
+
+- Website: <https://capstone-express-orm-alpha.vercel.app>
+- API: `https://capstone-express-orm-zwmx.onrender.com/api`
+
+Log in with a [sample account](#sample-accounts). The API runs on a free server that sleeps when nobody uses it, so the first request can take about one minute. Uploaded images are lost when that server restarts.
+
 ## Requirements
 
 - Node.js 24 (recommended) or 22.12+. Node.js 23 is not supported by Prisma 7
