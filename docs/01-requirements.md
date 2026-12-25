@@ -92,7 +92,7 @@ Front End, following users, notifications, messages, sharing, the "Helpful" butt
 
 | Part | Choice | Notes |
 |---|---|---|
-| Runtime | Node.js 24 | Requires 22.12 or later |
+| Runtime | Node.js 24 | 22.12+ also works. Prisma 7 does not support 23 |
 | Framework | Express 5 | Catches errors from async handlers |
 | ORM | **Prisma 7.10.1, pinned** | `npm i prisma` now installs version 8. Version 8 supports PostgreSQL but is new and works differently; this design has only been tested with version 7 |
 | Database | PostgreSQL 17 with Docker Compose | Image `postgres:17-alpine` |

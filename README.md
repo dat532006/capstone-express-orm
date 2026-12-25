@@ -6,7 +6,7 @@ Back End API for a Pinterest-style image sharing app: register, log in, upload a
 
 ## Requirements
 
-- Node.js 22.12 or later (24 recommended)
+- Node.js 24 (recommended) or 22.12+. Node.js 23 is not supported by Prisma 7
 - Docker Desktop, or your own PostgreSQL 13+ (see [Without Docker](#without-docker))
 
 ## Getting started
