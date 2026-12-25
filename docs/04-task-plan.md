@@ -95,15 +95,15 @@ Routers declare paths, controllers read requests and send responses, and service
 ## Phase 3. Features
 
 **T08. Upload and create image** (R13)
-- [ ] Multer middleware placed **after** authentication: 1 file, at most 20MB, random file name
-- [ ] Check the first bytes of the file (BR15)
-- [ ] Map multer errors to HTTP codes: `LIMIT_FILE_SIZE` to 413, other multer and multipart errors to 400
-- [ ] Remove the file when the data is invalid or the database write fails (BR08)
+- [x] Multer middleware placed **after** authentication: 1 file, at most 20MB, random file name
+- [x] Check the first bytes of the file (BR15)
+- [x] Map multer errors to HTTP codes: `LIMIT_FILE_SIZE` to 413, other multer and multipart errors to 400
+- [x] Remove the file when the data is invalid or the database write fails (BR08)
 - Done when: a new image opens at its `duong_dan`; a text file renamed to `.jpg`, a wrong field name and 2 files all return 400; a file without a token returns 401; no failed request leaves a file behind
 
 **T09. List and search images** (R03, R04)
-- [ ] Shared pagination helper
-- [ ] Search with `$queryRaw`, `unaccent` and `strpos`
+- [x] Shared pagination helper
+- [x] Search with `$queryRaw`, `unaccent` and `strpos`
 - Done when: "meo" finds "Mèo con" and "dong ho" finds "Đồng hồ"; `page=0` and `pageSize=100` return 400; searching `%` or `％` only finds images with `%` in the name
 
 **T10. Image detail** (R05)
@@ -113,16 +113,16 @@ Routers declare paths, controllers read requests and send responses, and service
 - Done when: a new comment appears first; going through all pages shows every row exactly once, even with equal timestamps; content with only spaces returns 400
 
 **T12. Saved images** (R07, E01, E02)
-- [ ] E01 uses `create` and catches `P2002` instead of `upsert`
+- [x] E01 uses `create` and catches `P2002` instead of `upsert`
 - Done when: 5 simultaneous save requests all return 200 and leave a single row; `da_luu` is `false` after unsaving
 
 **T13. Profile page** (R10, R11, R14)
-- [ ] Remove the new file only when the error happens before or during the database write
-- [ ] Delete the old file only after the database write. If that fails, log it and still return 200
+- [x] Remove the new file only when the error happens before or during the database write
+- [x] Delete the old file only after the database write. If that fails, log it and still return 200
 - Done when: PUT returns 200 and the new avatar opens even if the old file is already gone; going through all pages of saved images shows each one exactly once; two users see different data; sending `email` or `mat_khau` in PUT does not change them
 
 **T14. Delete image** (R12)
-- [ ] Delete the row first, then the file. If deleting the file fails, log it and do not return an error
+- [x] Delete the row first, then the file. If deleting the file fails, log it and do not return an error
 - Done when: another user gets 403 and the image is untouched; after the owner deletes it, its comments, saves and file are gone
 
 ## Phase 4. Testing and submission
