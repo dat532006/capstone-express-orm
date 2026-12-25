@@ -83,14 +83,14 @@ Router khai báo đường dẫn, controller đọc request và trả response, 
 ## Giai đoạn 2. Xác thực
 
 **T06. Đăng ký, đăng nhập** (R01, R02)
-- [ ] Middleware validate bằng zod, dùng cho mọi API sau. Dữ liệu đã kiểm tra để ở `res.locals`, vì Express 5 không cho gán lại `req.query`
-- [ ] Kiểu zod dùng chung: chuỗi (bỏ khoảng trắng, chặn NUL), id, `page`, `pageSize`. Số trong URL phải khớp `^\d+$` trước khi đổi sang số
-- [ ] Băm mật khẩu, ký JWT
+- [x] Middleware validate bằng zod, dùng cho mọi API sau. Dữ liệu đã kiểm tra để ở `res.locals`, vì Express 5 không cho gán lại `req.query`
+- [x] Kiểu zod dùng chung: chuỗi (bỏ khoảng trắng, chặn NUL), id, `page`, `pageSize`. Số trong URL phải khớp `^\d+$` trước khi đổi sang số
+- [x] Băm mật khẩu, ký JWT
 - Xong khi: email trùng (kể cả khác hoa thường) trả 409; đăng nhập được với email viết hoa hoặc thừa dấu cách; họ tên toàn khoảng trắng, chuỗi có NUL, thiếu body đều trả 400; sai email và sai mật khẩu trả cùng thông báo; response không có `mat_khau`
 
 **T07. Middleware xác thực và thông tin user** (N01, N02, R09)
-- [ ] Đọc `Authorization: Bearer`, chỉ chấp nhận HS256, gắn user vào request
-- [ ] `GET /users/me`, API đầu tiên cần token
+- [x] Đọc `Authorization: Bearer`, chỉ chấp nhận HS256, gắn user vào request
+- [x] `GET /users/me`, API đầu tiên cần token
 - Xong khi: thiếu token, token sai, token hết hạn, user đã bị xóa đều trả 401
 
 ## Giai đoạn 3. Nghiệp vụ
