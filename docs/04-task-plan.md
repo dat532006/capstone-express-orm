@@ -152,6 +152,15 @@ Routers declare paths, controllers read requests and send responses, and service
 - [x] Check that no commit contains `.env` or secrets
 - Done when: the source code and the Postman file are visible in a browser that is not logged in
 
+## Phase 5. Front End (optional)
+
+**T19. React app in `frontend/`**
+- [x] Log in, register, log out, and return to the requested page after logging in
+- [x] Home, search, image detail, add image, image management and edit profile, using all 16 APIs
+- [x] Show field errors from the API, an expired session, and an unreachable server
+- [x] Usable on phone and desktop screens
+- Done when: every page works in a browser against the real API
+
 ## Risks
 
 | Risk | Mitigation |
@@ -163,4 +172,4 @@ Routers declare paths, controllers read requests and send responses, and service
 
 ## Possible extensions (not part of this plan)
 
-Swagger, Cloudinary, refresh tokens, following users, a React Front End based on the layout.
+Swagger, Cloudinary, refresh tokens, following users.

@@ -1,8 +1,8 @@
 # Capstone Express ORM - Pinterest API
 
-Back End API for a Pinterest-style image sharing app: register, log in, upload and search images, comment, and save images.
+Back End API for a Pinterest-style image sharing app: register, log in, upload and search images, comment, and save images. A React Front End that uses the API is in [`frontend/`](#front-end).
 
-**Built with:** Node.js, Express 5, Prisma 7, PostgreSQL 17, JWT, Multer, Zod.
+**Built with:** Node.js, Express 5, Prisma 7, PostgreSQL 17, JWT, Multer, Zod. Front End: React 19, React Router, Vite.
 
 ## Requirements
 
@@ -45,6 +45,29 @@ Use `npm run dev` to restart the server on every code change.
 | `chi@example.com` | `MatKhauMau123` |
 
 These accounts are created by the seed and are for local use only.
+
+## Front End
+
+The Front End is optional: the API works without it. Keep the server running, then open a second terminal in the project folder:
+
+```sh
+cd frontend
+npm install
+npm run dev
+```
+
+Open <http://localhost:5173> and log in with a [sample account](#sample-accounts).
+
+| Path | Page |
+|---|---|
+| `/login`, `/register` | Log in and register |
+| `/`, `/search?q=` | Image list and search |
+| `/images/:hinhId` | Image detail, comments, save and unsave |
+| `/create` | Upload an image |
+| `/profile` | Created and saved images, delete an image |
+| `/profile/edit` | Edit name, age and avatar |
+
+If the API does not run on port 3000, copy `frontend/.env.example` to `frontend/.env.local`, set `VITE_API_ORIGIN`, then restart `npm run dev`.
 
 ## API
 
@@ -117,7 +140,7 @@ Then skip step 2 of [Getting started](#getting-started). If your PostgreSQL uses
 | Problem | Solution |
 |---|---|
 | Port 5432 is already in use | Change both `DB_PORT` and the port in `DATABASE_URL` in `.env`, for example to 5433 |
-| Port 3000 is already in use | Change `PORT` in `.env`, and `baseUrl` in the Postman collection variables |
+| Port 3000 is already in use | Change `PORT` in `.env`, `baseUrl` in the Postman collection variables, and `VITE_API_ORIGIN` for the [Front End](#front-end) |
 | Sample images return 404 | Run `npm run db:seed` again. It restores missing files |
 | `npm audit` reports vulnerabilities in `prisma` | They are in the Prisma command line tool, which the server does not load. Do not run `npm audit fix --force`: it installs Prisma 8, which this project has not been tested with |
 
@@ -125,6 +148,7 @@ Then skip step 2 of [Getting started](#getting-started). If your PostgreSQL uses
 
 ```
 docs/          requirements, API contract, database design, task plan
+frontend/      React app that uses the API
 postman/       Postman collection and its sample image
 prisma/        schema, migrations, seed
 public/images/ uploaded images (created automatically, not committed)
