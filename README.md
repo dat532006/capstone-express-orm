@@ -44,7 +44,7 @@ Use `npm run dev` to restart the server on every code change.
 | `binh@example.com` | `MatKhauMau123` |
 | `chi@example.com` | `MatKhauMau123` |
 
-These accounts are created by the seed and are for local use only.
+These accounts are created by the seed. Their password is public, so use them only for local work and the demo.
 
 ## Front End
 
@@ -147,7 +147,7 @@ Then skip step 2 of [Getting started](#getting-started). If your PostgreSQL uses
 ## Project structure
 
 ```
-docs/          requirements, API contract, database design, task plan
+docs/          requirements, API contract, database design, task plan, deployment
 frontend/      React app that uses the API
 postman/       Postman collection and its sample image
 prisma/        schema, migrations, seed
@@ -157,6 +157,7 @@ src/
   middlewares/ authentication, validation, upload, error handling
   modules/     auth, users, images, comments, saved
 tests/         integration tests
+render.yaml    Back End deployment on Render
 ```
 
 ## Documentation
@@ -165,3 +166,4 @@ tests/         integration tests
 - [API contract](docs/02-api-contract.md)
 - [Database design](docs/03-database.md)
 - [Task plan](docs/04-task-plan.md)
+- [Deployment](docs/05-deployment.md)

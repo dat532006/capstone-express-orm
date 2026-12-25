@@ -2,6 +2,7 @@ import { useState } from "react";
 import { Link, useLocation } from "react-router";
 import { useAuth } from "../auth/auth-context.js";
 import { Field } from "./Field.jsx";
+import { SlowServerHint } from "./Status.jsx";
 
 export function AuthForm({ mode }) {
   const isRegister = mode === "register";
@@ -82,6 +83,7 @@ export function AuthForm({ mode }) {
       <button type="submit" className="button button--primary button--wide" disabled={submitting}>
         {isRegister ? "Đăng ký" : "Đăng nhập"}
       </button>
+      {submitting && <SlowServerHint />}
       <p className="auth-form__switch">
         {isRegister ? "Đã có tài khoản? " : "Chưa có tài khoản? "}
         <Link to={isRegister ? "/login" : "/register"} state={state}>
