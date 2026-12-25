@@ -128,28 +128,28 @@ Routers declare paths, controllers read requests and send responses, and service
 ## Phase 4. Testing and submission
 
 **T15. Automated tests**
-- [ ] The `test:migrate` script creates the tables in the test database, and the `test` script runs files one at a time (`--test-concurrency=1`)
-- [ ] Integration tests with `node:test`, using `.env.test` with a separate database and upload folder, covering all 16 APIs: one success case and the error codes in the contract
-- [ ] Dedicated tests for missing tokens, deleting another user's image and leftover files
+- [x] The `test:migrate` script creates the tables in the test database, and the `test` script runs files one at a time (`--test-concurrency=1`)
+- [x] Integration tests with `node:test`, using `.env.test` with a separate database and upload folder, covering all 16 APIs: one success case and the error codes in the contract
+- [x] Dedicated tests for missing tokens, deleting another user's image and leftover files
 - Done when: all tests pass, and keep passing when run repeatedly
 
 **T16. Postman** (N03)
-- [ ] Collection grouped by the pages in the assignment, with R/E codes in the request names
-- [ ] Variables `baseUrl`, `accessToken`, `hinhId`; login saves the token automatically; every request has tests
-- [ ] Random email for registration, so the collection can be run many times
-- [ ] The "Add image" folder comes first; R13 saves `hinhId`, and R12 deletes only that image and runs last
-- [ ] Keep the sample image in `postman/`, and explain in the README how to set it as Postman's working directory
-- [ ] Export to `postman/` after removing real tokens
+- [x] Collection grouped by the pages in the assignment, with R/E codes in the request names
+- [x] Variables `baseUrl`, `accessToken`, `hinhId`; login saves the token automatically; every request has tests
+- [x] Random email for registration, so the collection can be run many times
+- [x] The "Add image" folder comes first; R13 saves `hinhId`, and R12 deletes only that image and runs last
+- [x] Keep the sample image in `postman/`, and explain in the README how to set it as Postman's working directory
+- [x] Export to `postman/` after removing real tokens
 - Done when: after importing into an empty Postman and setting the working directory, the whole collection passes twice in a row
 
 **T17. README and final check**
-- [ ] The README lists the full setup order: Docker → `npm install` → `.env` → `prisma generate` → `prisma migrate deploy` → `prisma db seed` → start the server; plus the list of APIs
-- [ ] Check every line from R01 to R14 and N01 to N04
+- [x] The README lists the full setup order: Docker → `npm install` → `.env` → `prisma generate` → `prisma migrate deploy` → `prisma db seed` → start the server; plus the list of APIs
+- [x] Check every line from R01 to R14 and N01 to N04
 - Done when: a fresh clone works by following only the README, and the sample images open
 
 **T18. Publish to Git** (N04)
 - [x] Create the public repository and push the code
-- [ ] Check that no commit contains `.env` or secrets
+- [x] Check that no commit contains `.env` or secrets
 - Done when: the source code and the Postman file are visible in a browser that is not logged in
 
 ## Risks
