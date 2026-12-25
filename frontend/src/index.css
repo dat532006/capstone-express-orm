@@ -156,6 +156,16 @@ a {
   animation: spin 0.8s linear infinite;
 }
 
+.slow-hint {
+  animation: reveal 0s 5s both;
+}
+
+@keyframes reveal {
+  from {
+    visibility: hidden;
+  }
+}
+
 @keyframes spin {
   to {
     transform: rotate(1turn);

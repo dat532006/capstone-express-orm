@@ -1,4 +1,4 @@
-// Dữ liệu mẫu, chỉ dùng ở máy local. Chạy lại nhiều lần được:
+// Dữ liệu mẫu cho máy local và bản demo. Chạy lại nhiều lần được:
 // - đã có user mẫu thì không ghi thêm vào database
 // - file ảnh mẫu nào còn thiếu thì chép bù
 import { constants } from "node:fs";

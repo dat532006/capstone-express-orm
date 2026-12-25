@@ -1,0 +1,27 @@
+# Render Blueprint for the Back End. Steps are in docs/05-deployment.md.
+services:
+  - type: web
+    name: capstone-express-orm
+    runtime: node
+    plan: free
+    region: singapore
+    # Migrations and sample data run here because the free plan has no pre-deploy command.
+    # The sample images become part of the build, so they are still there after every restart.
+    buildCommand: npm ci --include=dev && npm run db:generate && npm run db:deploy && npm run db:seed
+    startCommand: npm start
+    buildFilter:
+      ignoredPaths:
+        - frontend/**
+        - docs/**
+        - postman/**
+        - tests/**
+        - "*.md"
+    envVars:
+      - key: NODE_VERSION
+        value: 24.21.0
+      - key: PORT
+        value: "10000"
+      - key: DATABASE_URL
+        sync: false
+      - key: JWT_SECRET
+        generateValue: true
