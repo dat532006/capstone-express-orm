@@ -20,6 +20,14 @@ export const requiredText = (label, max) =>
     .min(1, `${label} không được để trống`)
     .max(max, `${label} tối đa ${max} ký tự`);
 
+// Không gửi hoặc gửi rỗng đều thành null.
+export const optionalText = (label, max) =>
+  stringField(label)
+    .trim()
+    .max(max, `${label} tối đa ${max} ký tự`)
+    .transform((value) => value || null)
+    .default(null);
+
 export const emailField = stringField("Email")
   .trim()
   .toLowerCase()
@@ -41,8 +49,8 @@ export const ageField = z
   .min(1, "Tuổi phải từ 1 đến 120")
   .max(120, "Tuổi phải từ 1 đến 120");
 
-// Dùng cho số nằm trong URL. Kiểm tra bằng regex trước để loại "1e3", "0x10", "1.5".
-const urlInteger = (label, max) => {
+// Số gửi dưới dạng chuỗi, trong URL hoặc form. Kiểm tra bằng regex trước để loại "1e3", "0x10", "1.5".
+const integerText = (label, max) => {
   const message = `${label} phải là số nguyên từ 1 đến ${max}`;
   return z
     .string(message)
@@ -51,9 +59,11 @@ const urlInteger = (label, max) => {
     .pipe(z.number().min(1, message).max(max, message));
 };
 
-export const imageParamsSchema = z.object({ hinh_id: urlInteger("Id ảnh", MAX_INT) });
+export const ageTextField = integerText("Tuổi", 120);
+
+export const imageParamsSchema = z.object({ hinh_id: integerText("Id ảnh", MAX_INT) });
 
 export const paginationSchema = z.object({
-  page: urlInteger("page", MAX_INT).default(1),
-  pageSize: urlInteger("pageSize", 50).default(20),
+  page: integerText("page", MAX_INT).default(1),
+  pageSize: integerText("pageSize", 50).default(20),
 });
