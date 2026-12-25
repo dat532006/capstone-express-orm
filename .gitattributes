@@ -1,0 +1,2 @@
+# Keep LF everywhere: Prisma compares migration checksums, so line endings must not change.
+* text=auto eol=lf
