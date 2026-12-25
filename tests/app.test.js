@@ -2,8 +2,8 @@ import assert from "node:assert/strict";
 import { mkdirSync, rmSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { after, before, test } from "node:test";
-import { app } from "../src/app.js";
 import { env } from "../src/common/env.js";
+import { startServer } from "./helpers.js";
 
 const imagePath = path.join(env.UPLOAD_DIR, "app-test.png");
 let server;
@@ -12,14 +12,12 @@ let baseUrl;
 before(async () => {
   mkdirSync(env.UPLOAD_DIR, { recursive: true });
   writeFileSync(imagePath, "png");
-  await new Promise((resolve) => {
-    server = app.listen(0, "127.0.0.1", resolve);
-  });
-  baseUrl = `http://127.0.0.1:${server.address().port}`;
+  server = await startServer();
+  baseUrl = server.baseUrl;
 });
 
-after(() => {
-  server.close();
+after(async () => {
+  await server.stop();
   rmSync(imagePath, { force: true });
 });
 
