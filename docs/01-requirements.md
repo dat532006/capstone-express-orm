@@ -86,7 +86,9 @@ These are the points the assignment leaves open. The four in bold have the bigge
 
 ## 4. Out of scope
 
-Front End, following users, notifications, messages, sharing, the "Helpful" button, collections, changing or resetting passwords, refresh tokens and admin roles. These appear in the layout or are common in similar apps, but the assignment does not ask for their APIs.
+Following users, notifications, messages, sharing, the "Helpful" button, collections, changing or resetting passwords, refresh tokens and admin roles. These appear in the layout or are common in similar apps, but the assignment does not ask for their APIs.
+
+The optional Front End in `frontend/` only shows features that have an API. Layout fields that are not in the ERD (about, website, username, image link, alt text) are left out.
 
 ## 5. Technology
 
