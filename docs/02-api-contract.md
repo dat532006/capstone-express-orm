@@ -1,29 +1,28 @@
 # 02. API Contract
 
-> Trạng thái: **BẢN 3, ĐÃ DUYỆT**
-> Sau khi duyệt, đổi contract thì phải sửa file này trước rồi mới sửa code.
-> Mã R/E/N/BR/D tham chiếu [01-dac-ta](01-dac-ta.md).
+Any change to the API must be made in this file first, then in the code. Codes such as R01, BR05 or D10 are defined in [01-requirements](01-requirements.md).
 
-## 1. Quy ước chung
+## 1. Conventions
 
 - Base URL: `http://localhost:3000/api`
-- Body là `application/json`, trừ hai API có upload (R13, R14) dùng `multipart/form-data`.
-- Mọi API trừ R01, R02 cần header `Authorization: Bearer <accessToken>`.
-- Tên trường: dữ liệu nghiệp vụ trùng tên cột ERD, trường kỹ thuật dùng camelCase.
-- Mọi trường chữ, trừ `mat_khau`, được bỏ khoảng trắng đầu cuối trước khi kiểm tra. Chuỗi toàn khoảng trắng coi như rỗng. Chuỗi chứa ký tự NUL (`\u0000`) trả 400, vì PostgreSQL không lưu được.
-- `:hinh_id` hợp lệ từ 1 đến 2147483647, ngoài khoảng này trả 400.
-- Thời gian theo ISO 8601, múi giờ UTC.
-- File ảnh xem tại `http://localhost:3000` + `duong_dan`. Đường dẫn file không cần token, vì thẻ `<img>` không gửi được header.
+- Request bodies are `application/json`, except the two upload APIs (R13, R14), which use `multipart/form-data`.
+- Every API except R01 and R02 needs the header `Authorization: Bearer <accessToken>`.
+- Field names: business data uses the ERD column names, technical fields use camelCase.
+- Every text field except `mat_khau` is trimmed before validation. A string with only spaces counts as empty. A string with a NUL character (`\u0000`) returns 400, because PostgreSQL cannot store it.
+- `:hinh_id` must be between 1 and 2147483647. Anything else returns 400.
+- Dates use ISO 8601 in UTC.
+- Image files are served at `http://localhost:3000` + `duong_dan`. They need no token, because an `<img>` tag cannot send headers.
+- The `message` texts returned by the API are in Vietnamese.
 
-### Khuôn response
+### Response format
 
-Thành công:
+Success:
 
 ```json
 { "statusCode": 200, "message": "Lấy danh sách ảnh thành công", "data": {} }
 ```
 
-Lỗi (`errors` chỉ có khi lỗi kiểm tra dữ liệu):
+Error (`errors` is only present for validation errors):
 
 ```json
 {
@@ -33,48 +32,48 @@ Lỗi (`errors` chỉ có khi lỗi kiểm tra dữ liệu):
 }
 ```
 
-### Phân trang
+### Pagination
 
-Query `page` (mặc định 1) và `pageSize` (mặc định 20, tối đa 50). `data` có dạng:
+Query parameters: `page` (default 1) and `pageSize` (default 20, maximum 50). `data` looks like this:
 
 ```json
 { "items": [], "pagination": { "page": 1, "pageSize": 20, "totalItems": 0, "totalPages": 0 } }
 ```
 
-Trang vượt quá tổng số trả `items` rỗng, không báo lỗi. `page` hoặc `pageSize` không phải số nguyên, nhỏ hơn 1, hoặc `pageSize` lớn hơn 50 thì trả 400.
+A page past the end returns an empty `items`, not an error. A `page` or `pageSize` that is not an integer or is below 1, or a `pageSize` above 50, returns 400.
 
-### Thứ tự kiểm tra
+### Order of checks
 
-1. Token (401). Bước này phải chạy **trước** khi nhận file, để người không có token không ghi được gì vào server.
-2. Dữ liệu và file (400, 413)
-3. Ảnh có tồn tại không (404)
-4. Quyền sở hữu (403)
+1. Token (401). This must run **before** the file is received, so a client without a token cannot write anything to the server.
+2. Data and file (400, 413)
+3. Whether the image exists (404)
+4. Ownership (403)
 
-Ngoại lệ: body JSON hỏng (400) hoặc quá lớn (413) bị từ chối ngay khi đọc, trước cả bước kiểm tra token.
+Exception: a malformed (400) or oversized (413) JSON body is rejected while it is being read, before the token check.
 
-### Mã lỗi
+### Error codes
 
-| Mã | Khi nào |
+| Code | When |
 |---|---|
-| 400 | Dữ liệu sai, id ngoài khoảng hợp lệ, JSON hỏng, thiếu body, thiếu file, sai loại file, sai tên trường file, gửi nhiều file, form multipart hỏng |
-| 401 | Thiếu token, token sai hoặc hết hạn, user trong token không còn, sai email/mật khẩu |
-| 403 | Xóa ảnh của người khác |
-| 404 | Không có ảnh, không có route |
-| 409 | Email đã tồn tại. Chỉ R01 trả mã này |
-| 413 | File quá 20MB, hoặc body JSON quá 100KB |
-| 500 | Lỗi server. Không trả chi tiết lỗi nội bộ |
+| 400 | Invalid data, id out of range, malformed JSON, missing body, missing file, wrong file type, wrong file field name, more than one file, malformed multipart form |
+| 401 | Missing, invalid or expired token, the user in the token no longer exists, wrong email or password |
+| 403 | Deleting another user's image |
+| 404 | Image or route not found |
+| 409 | Email already exists. Only R01 returns this code |
+| 413 | File over 20MB, or JSON body over 100KB |
+| 500 | Server error. Internal details are not returned |
 
-401 áp dụng cho mọi API cần token nên không nhắc lại ở từng API bên dưới.
+401 applies to every API that needs a token, so it is not repeated below.
 
-### Kiểu dữ liệu dùng chung
+### Shared data types
 
-**NguoiDung** (hồ sơ của chính mình)
+**NguoiDung** (the user's own profile)
 
 ```json
 { "nguoi_dung_id": 1, "email": "an@example.com", "ho_ten": "Nguyễn An", "tuoi": 22, "anh_dai_dien": null }
 ```
 
-**NguoiDungTomTat** (hiển thị cho người khác, không có email và tuổi)
+**NguoiDungTomTat** (shown to other users, without email and age)
 
 ```json
 { "nguoi_dung_id": 1, "ho_ten": "Nguyễn An", "anh_dai_dien": "/images/3f1c.jpg" }
@@ -92,7 +91,7 @@ Ngoại lệ: body JSON hỏng (400) hoặc quá lớn (413) bị từ chối ng
 }
 ```
 
-`mo_ta` có thể là `null`.
+`mo_ta` can be `null`.
 
 **BinhLuan**
 
@@ -106,96 +105,96 @@ Ngoại lệ: body JSON hỏng (400) hoặc quá lớn (413) bị từ chối ng
 }
 ```
 
-## 2. Xác thực
+## 2. Authentication
 
-### R01. `POST /auth/register` (không cần token)
+### R01. `POST /auth/register` (no token)
 
-| Trường | Kiểu | Quy tắc |
+| Field | Type | Rules |
 |---|---|---|
-| `email` | string | bắt buộc, đúng định dạng, tối đa 255 |
-| `mat_khau` | string | bắt buộc, ít nhất 6 ký tự, tối đa 72 byte (giới hạn của bcrypt) |
-| `ho_ten` | string | bắt buộc, 1 đến 255 |
-| `tuoi` | number | bắt buộc, số nguyên 1 đến 120 |
+| `email` | string | required, valid format, at most 255 characters |
+| `mat_khau` | string | required, at least 6 characters, at most 72 bytes (bcrypt limit) |
+| `ho_ten` | string | required, 1 to 255 characters |
+| `tuoi` | number | required, integer from 1 to 120 |
 
-- **201**: `data` là NguoiDung. Không trả token, người dùng đăng nhập ở bước sau.
-- **400** dữ liệu sai · **409** email đã tồn tại
+- **201**: `data` is a NguoiDung. No token is returned; the user logs in next.
+- **400** invalid data · **409** email already exists
 
-### R02. `POST /auth/login` (không cần token)
+### R02. `POST /auth/login` (no token)
 
-Body: `email`, `mat_khau`, đều bắt buộc.
+Body: `email` and `mat_khau`, both required.
 
 - **200**: `data` = `{ "accessToken": "<jwt>", "nguoi_dung": NguoiDung }`
-- **400** thiếu trường · **401** "Email hoặc mật khẩu không đúng" cho cả hai trường hợp
+- **400** invalid data · **401** "Email hoặc mật khẩu không đúng" (wrong email or password) in both cases
 
-JWT ký HS256, payload chỉ có `nguoi_dung_id`, hạn mặc định 1 ngày (`JWT_EXPIRES_IN`).
+The JWT is signed with HS256. Its payload only holds `nguoi_dung_id`, and it expires after 1 day by default (`JWT_EXPIRES_IN`).
 
-## 3. Ảnh
+## 3. Images
 
 ### R03. `GET /images`
 
-Query phân trang. **200**: danh sách HinhAnh, mới nhất trước.
+Paginated. **200**: list of HinhAnh, newest first.
 
 ### R04. `GET /images/search?ten_hinh=meo`
 
-`ten_hinh` bắt buộc, 1 đến 255 ký tự sau khi bỏ khoảng trắng. Có phân trang.
+`ten_hinh` is required, 1 to 255 characters after trimming. Paginated.
 
-- **200**: danh sách HinhAnh có tên chứa từ khóa, không phân biệt hoa thường và dấu, mới nhất trước. Không có kết quả thì `items` rỗng.
-- **400** thiếu từ khóa
+- **200**: list of HinhAnh whose name contains the keyword, ignoring case and accents, newest first. `items` is empty when nothing matches.
+- **400** missing keyword
 
-Route này phải khai báo trước `/images/:hinh_id`.
+This route must be declared before `/images/:hinh_id`.
 
 ### R05. `GET /images/:hinh_id`
 
-**200**: HinhAnh kèm người tạo · **400** id sai · **404** không có ảnh
+**200**: HinhAnh with its creator · **400** invalid id · **404** image not found
 
 ### R13. `POST /images` (`multipart/form-data`)
 
-| Trường | Kiểu | Quy tắc |
+| Field | Type | Rules |
 |---|---|---|
-| `hinh_anh` | file | bắt buộc, đúng 1 file, JPG/PNG/WEBP theo nội dung thật của file, tối đa 20MB |
-| `ten_hinh` | text | bắt buộc, 1 đến 255 |
-| `mo_ta` | text | không bắt buộc, tối đa 1000. Không gửi hoặc gửi rỗng đều lưu thành `null` |
+| `hinh_anh` | file | required, exactly 1 file, JPG/PNG/WEBP by actual content, at most 20MB |
+| `ten_hinh` | text | required, 1 to 255 characters |
+| `mo_ta` | text | optional, at most 1000 characters. Missing or empty is stored as `null` |
 
-**201**: HinhAnh vừa tạo · **400** thiếu file, sai loại, sai dữ liệu · **413** quá 20MB
+**201**: the new HinhAnh · **400** missing file, wrong type or invalid data · **413** over 20MB
 
 ### R12. `DELETE /images/:hinh_id`
 
-**200**: `data` = `{ "hinh_id": 10 }`. Xóa cả bình luận, lượt lưu và file.
-**400** id sai · **403** không phải chủ ảnh · **404** không có ảnh
+**200**: `data` = `{ "hinh_id": 10 }`. Comments, saves and the file are deleted too.
+**400** invalid id · **403** not the owner · **404** image not found
 
-## 4. Bình luận
+## 4. Comments
 
 ### R06. `GET /images/:hinh_id/comments`
 
-Có phân trang. **200**: danh sách BinhLuan, xếp theo `ngay_binh_luan` rồi `binh_luan_id`, đều giảm dần. `totalItems` dùng cho dòng "3 nhận xét" trên layout.
-**400** id sai · **404** không có ảnh
+Paginated. **200**: list of BinhLuan, sorted by `ngay_binh_luan` then `binh_luan_id`, both descending. `totalItems` is the comment count shown in the layout.
+**400** invalid id · **404** image not found
 
 ### R08. `POST /images/:hinh_id/comments`
 
-Body: `noi_dung`, bắt buộc, 1 đến 1000 ký tự sau khi bỏ khoảng trắng.
+Body: `noi_dung`, required, 1 to 1000 characters after trimming.
 
-**201**: BinhLuan vừa tạo · **400** nội dung sai · **404** không có ảnh
+**201**: the new BinhLuan · **400** invalid content · **404** image not found
 
-## 5. Lưu ảnh
+## 5. Saved images
 
 ### R07. `GET /images/:hinh_id/saved`
 
-**200**: `data` = `{ "hinh_id": 10, "da_luu": true }`. Layout hiện "Đã lưu" nếu `true`, ngược lại hiện "Lưu".
-**400** id sai · **404** không có ảnh
+**200**: `data` = `{ "hinh_id": 10, "da_luu": true }`. The layout shows "Đã lưu" (Saved) when `true`, otherwise "Lưu" (Save).
+**400** invalid id · **404** image not found
 
 ### E01. `POST /images/:hinh_id/saved`
 
-Không có body. **200**: `{ "hinh_id": 10, "da_luu": true }`, kể cả khi đã lưu từ trước hoặc hai request đến cùng lúc.
-**400** id sai · **404** không có ảnh
+No body. **200**: `{ "hinh_id": 10, "da_luu": true }`, even if the image was already saved or two requests arrive at the same time.
+**400** invalid id · **404** image not found
 
 ### E02. `DELETE /images/:hinh_id/saved`
 
-**200**: `{ "hinh_id": 10, "da_luu": false }`, kể cả khi chưa lưu.
-**400** id sai · **404** không có ảnh
+**200**: `{ "hinh_id": 10, "da_luu": false }`, even if the image was not saved.
+**400** invalid id · **404** image not found
 
-## 6. Người dùng
+## 6. Users
 
-User luôn lấy từ token.
+The user is always taken from the token.
 
 ### R09. `GET /users/me`
 
@@ -203,19 +202,19 @@ User luôn lấy từ token.
 
 ### R10. `GET /users/me/saved-images`
 
-Có phân trang. **200**: danh sách HinhAnh, mỗi phần tử thêm `ngay_luu`. Xếp theo `ngay_luu` rồi `hinh_id`, đều giảm dần.
+Paginated. **200**: list of HinhAnh, each with an extra `ngay_luu`. Sorted by `ngay_luu` then `hinh_id`, both descending.
 
 ### R11. `GET /users/me/created-images`
 
-Có phân trang. **200**: danh sách HinhAnh, mới nhất trước.
+Paginated. **200**: list of HinhAnh, newest first.
 
 ### R14. `PUT /users/me` (`multipart/form-data`)
 
-| Trường | Kiểu | Quy tắc |
+| Field | Type | Rules |
 |---|---|---|
-| `ho_ten` | text | bắt buộc, 1 đến 255 |
-| `tuoi` | text số | bắt buộc, số nguyên 1 đến 120 |
-| `anh_dai_dien` | file | không bắt buộc, cùng quy tắc với R13. Không gửi thì giữ ảnh cũ |
+| `ho_ten` | text | required, 1 to 255 characters |
+| `tuoi` | numeric text | required, integer from 1 to 120 |
+| `anh_dai_dien` | file | optional, same rules as R13. The current avatar is kept when no file is sent |
 
-**200**: NguoiDung sau khi sửa. Có ảnh mới thì xóa file ảnh đại diện cũ.
-**400** dữ liệu sai · **413** quá 20MB
+**200**: the updated NguoiDung. The old avatar file is deleted when a new one is uploaded.
+**400** invalid data · **413** over 20MB

@@ -1,33 +1,37 @@
-# 03. Thiết kế database
+# 03. Database Design
 
-> Trạng thái: **BẢN 3, ĐÃ DUYỆT**
-> Schema bên dưới đã qua `prisma validate` (7.10.1) và chạy thử trên PostgreSQL 17: tạo bảng, xóa cascade, tìm tiếng Việt, phân trang, lưu ảnh đồng thời, migrate và seed.
-
-## 1. Quan hệ
+## 1. Relationships
 
 ```mermaid
 erDiagram
-    nguoi_dung ||--o{ hinh_anh : "tạo"
-    nguoi_dung ||--o{ binh_luan : "viết"
-    hinh_anh ||--o{ binh_luan : "có"
-    nguoi_dung ||--o{ luu_anh : "lưu"
-    hinh_anh ||--o{ luu_anh : "được lưu"
+    nguoi_dung ||--o{ hinh_anh : "creates"
+    nguoi_dung ||--o{ binh_luan : "writes"
+    hinh_anh ||--o{ binh_luan : "has"
+    nguoi_dung ||--o{ luu_anh : "saves"
+    hinh_anh ||--o{ luu_anh : "is saved in"
 ```
 
-`binh_luan` và `luu_anh` là hai bảng trung gian của quan hệ N-N giữa `nguoi_dung` và `hinh_anh`. Một người bình luận được nhiều lần trên một ảnh (khóa riêng `binh_luan_id`), nhưng chỉ lưu một ảnh một lần (khóa chính ghép).
-
-## 2. Khác gì so với ERD của đề
-
-Đủ 4 bảng, tên bảng và tên cột giữ nguyên. Chỉ thêm ràng buộc và đổi kiểu ngày:
-
-| Thay đổi | Lý do |
+| Table | Meaning |
 |---|---|
-| `email` là UNIQUE | Đăng nhập bằng email. PostgreSQL phân biệt hoa thường nên code phải đổi về chữ thường trước (BR01) |
-| `ngay_binh_luan`, `ngay_luu`: `date` thành `TIMESTAMP(3)`, mặc định là giờ hiện tại | Xếp đúng thứ tự trong cùng ngày (D5) |
-| `mo_ta`, `noi_dung` là `VARCHAR(1000)` | Giới hạn độ dài ngay ở database, khớp contract |
-| `anh_dai_dien`, `mo_ta` được NULL | Đăng ký chưa có ảnh đại diện, mô tả không bắt buộc |
-| `ON DELETE CASCADE` ở các khóa ngoại | Xóa ảnh thì xóa bình luận và lượt lưu (D8) |
-| Index trên các khóa ngoại | Truy vấn theo ảnh và theo user |
+| `nguoi_dung` | Users |
+| `hinh_anh` | Images |
+| `binh_luan` | Comments |
+| `luu_anh` | Saved images |
+
+`binh_luan` and `luu_anh` are the join tables of the many-to-many relationships between `nguoi_dung` and `hinh_anh`. A user can comment on an image many times (separate key `binh_luan_id`) but can save it only once (composite primary key).
+
+## 2. Differences from the ERD in the assignment
+
+All 4 tables keep their table and column names. Only constraints were added and the date types changed:
+
+| Change | Reason |
+|---|---|
+| `email` is UNIQUE | Users log in by email. PostgreSQL is case-sensitive, so the code lowercases emails first (BR01) |
+| `ngay_binh_luan`, `ngay_luu`: `date` became `TIMESTAMP(3)`, defaulting to the current time | Rows from the same day sort correctly (D5) |
+| `mo_ta`, `noi_dung` are `VARCHAR(1000)` | The length limit is enforced in the database and matches the contract |
+| `anh_dai_dien`, `mo_ta` are nullable | New users have no avatar, and the description is optional |
+| `ON DELETE CASCADE` on foreign keys | Deleting an image deletes its comments and saves (D8) |
+| Indexes on foreign keys | Queries filter by image and by user |
 
 ## 3. Prisma schema
 
@@ -90,16 +94,16 @@ model luu_anh {
 }
 ```
 
-## 4. Lưu ý khi làm
+## 4. Implementation notes
 
-- Ghim đúng version, không dùng `latest`:
+- Pin the exact versions, do not use `latest`:
 
 ```powershell
 npm install prisma@7.10.1 @prisma/client@7.10.1 @prisma/adapter-pg@7.10.1 --save-exact
 ```
 
-- Prisma 7 bắt buộc có driver adapter. PostgreSQL dùng `@prisma/adapter-pg`.
-- URL kết nối nằm trong `prisma7.config.ts`, không nằm trong `schema.prisma`. Prisma 7 không tự nạp `.env` nên file này phải tự nạp. Nội dung đã chạy thử:
+- Prisma 7 requires a driver adapter. PostgreSQL uses `@prisma/adapter-pg`.
+- The connection URL lives in `prisma7.config.ts`, not in `schema.prisma`. Prisma 7 does not load `.env` by itself, so this file loads it:
 
 ```ts
 import { existsSync } from "node:fs";
@@ -114,44 +118,47 @@ export default defineConfig({
 });
 ```
 
-- Prisma không tự sinh client khi `npm install`. Thứ tự cài đặt cho máy mới: `npm install` → tạo `.env` từ `.env.example` → `npx prisma generate` → `npx prisma migrate deploy` → `npx prisma db seed`.
-- Migration đầu tiên tạo bằng `npx prisma migrate dev --name init --create-only`, thêm dòng dưới vào đầu file SQL, rồi chạy `npx prisma migrate dev`:
+- Prisma does not generate the client during `npm install`. Setup order on a new machine: `npm install` → create `.env` from `.env.example` → `npx prisma generate` → `npx prisma migrate deploy` → `npx prisma db seed`.
+- The first migration was created with `npx prisma migrate dev --name init --create-only`, with this line added at the top of the SQL file before running `npx prisma migrate dev`:
 
 ```sql
 CREATE EXTENSION IF NOT EXISTS unaccent;
 ```
-- Dùng generator `prisma-client-js` để chạy với JavaScript thuần. Generator mới `prisma-client` sinh code TypeScript.
-- User do Docker Compose tạo có đủ quyền chạy `migrate dev`, không cần cấp thêm.
-- Mã lỗi Prisma xử lý **theo từng API**, không gộp chung ở middleware:
 
-| Mã | Ở đâu | Kết quả |
+- The `prisma-client-js` generator works with plain JavaScript. The newer `prisma-client` generator outputs TypeScript.
+- The user created by Docker Compose has enough privileges for `migrate dev`.
+- Prisma error codes are handled **per API**, not in a shared middleware:
+
+| Code | Where | Result |
 |---|---|---|
-| `P2002` | R01 | 409, email đã tồn tại |
-| `P2002` | E01 | 200, ảnh đã được lưu từ trước |
-| `P2003` | R08, E01 | 404, không có ảnh |
-| `P2025` | R12 | 404, ảnh vừa bị request khác xóa |
+| `P2002` | R01 | 409, email already exists |
+| `P2002` | E01 | 200, image was already saved |
+| `P2003` | R08, E01 | 404, image not found |
+| `P2025` | R12 | 404, image was just deleted by another request |
 
-- E01 dùng `create` rồi bắt `P2002`. **Không dùng `upsert`**: thử 5 request đồng thời thì khoảng 3/4 bị lỗi, còn cách này thành công 100/100.
+- E01 uses `create` and catches `P2002`. **Do not use `upsert`**: with 5 simultaneous requests about 3 in 4 failed, while this approach succeeded 100 out of 100 times.
 
-### Tìm kiếm (R04)
+### Search (R04)
 
-Prisma không hỗ trợ sẵn `unaccent`, nên dùng `$queryRaw` để lấy id của một trang và tổng số, sau đó dùng `findMany` lấy đủ dữ liệu theo các id đó:
+Prisma has no built-in support for `unaccent`, so `$queryRaw` fetches the ids of one page and the total count, then `findMany` loads the full rows for those ids:
 
 ```js
 const ids = await prisma.$queryRaw`
   SELECT hinh_id FROM hinh_anh
-  WHERE strpos(lower(unaccent(ten_hinh)), lower(unaccent(${tuKhoa}))) > 0
+  WHERE strpos(lower(unaccent(ten_hinh)), lower(unaccent(${keyword}))) > 0
   ORDER BY hinh_id DESC LIMIT ${take} OFFSET ${skip}`;
 
 const [{ total }] = await prisma.$queryRaw`
   SELECT COUNT(*)::int AS total FROM hinh_anh
-  WHERE strpos(lower(unaccent(ten_hinh)), lower(unaccent(${tuKhoa}))) > 0`;
+  WHERE strpos(lower(unaccent(ten_hinh)), lower(unaccent(${keyword}))) > 0`;
 ```
 
-`findMany` phải có `orderBy: { hinh_id: "desc" }` để giữ đúng thứ tự.
+`findMany` must use `orderBy: { hinh_id: "desc" }` to keep the order.
 
-Không dùng `ILIKE`: `unaccent` đổi `％` (kiểu full-width) thành `%` sau khi đã escape, nên tìm `％` sẽ ra mọi ảnh.
+Do not use `ILIKE`: `unaccent` turns the full-width `％` into `%` after escaping, so searching for `％` would match every image.
 
-## 5. Dữ liệu mẫu
+## 5. Sample data
 
-3 người dùng, 12 ảnh, vài bình luận và lượt lưu, đủ để thử phân trang và tìm kiếm. Ảnh gốc nằm ở `prisma/seed-images/` và được commit. Seed chép ra `public/images`, **mỗi bản ghi một file riêng**, để xóa ảnh này không làm hỏng ảnh khác. Seed tự tạo thư mục theo `UPLOAD_DIR`. Phần ghi database nằm trong một transaction và bỏ qua nếu đã có user mẫu; phần chép file luôn chạy để bù file còn thiếu. Mật khẩu mẫu ghi trong file seed, chỉ dùng ở máy local.
+3 users, 12 images, and a few comments and saves, enough to try pagination and search. The original images are committed in `prisma/seed-images/`. The seed copies them to the upload folder, **one file per row**, so deleting one image does not break another.
+
+The seed creates the `UPLOAD_DIR` folder itself. Database writes run in one transaction and are skipped when the sample users already exist. The copy step always runs, to restore missing files. The sample password is in the seed file and is for local use only.
