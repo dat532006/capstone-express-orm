@@ -1,0 +1,1351 @@
+{
+  "info": {
+    "_postman_id": "6f0c2a54-3f0e-4c0b-9c39-7d1f5a2be8a1",
+    "name": "Capstone Express ORM - Pinterest API",
+    "description": "Run the whole collection from top to bottom. Login saves accessToken, and adding an image saves hinhId. R and E codes match docs/01-requirements.md.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "auth": {
+    "type": "bearer",
+    "bearer": [
+      {
+        "key": "token",
+        "value": "{{accessToken}}",
+        "type": "string"
+      }
+    ]
+  },
+  "item": [
+    {
+      "name": "1. Register and login",
+      "item": [
+        {
+          "name": "R01 - Register",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "// A new email on every run, so the collection can be run many times.",
+                  "const suffix = Date.now() + \"\" + Math.floor(Math.random() * 1000);",
+                  "pm.collectionVariables.set(\"email\", \"test\" + suffix + \"@example.com\");"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 201\", () => pm.response.to.have.status(201));",
+                  "const body = pm.response.json();",
+                  "pm.test(\"Response follows the contract\", () => {",
+                  "  pm.expect(body.statusCode).to.eql(201);",
+                  "  pm.expect(body.message).to.be.a(\"string\").and.not.empty;",
+                  "});",
+                  "pm.test(\"Profile is returned without the password\", () => {",
+                  "  pm.expect(body.data.email).to.eql(pm.collectionVariables.get(\"email\"));",
+                  "  pm.expect(body.data).to.not.have.property(\"mat_khau\");",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "auth": {
+              "type": "noauth"
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"{{email}}\",\n  \"mat_khau\": \"{{password}}\",\n  \"ho_ten\": \"Nguyễn Văn Test\",\n  \"tuoi\": 22\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/auth/register",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "auth",
+                "register"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "R01 - Register with an existing email (409)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 409\", () => pm.response.to.have.status(409));",
+                  "const body = pm.response.json();",
+                  "pm.test(\"Response follows the contract\", () => {",
+                  "  pm.expect(body.statusCode).to.eql(409);",
+                  "  pm.expect(body.message).to.be.a(\"string\").and.not.empty;",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "auth": {
+              "type": "noauth"
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"{{email}}\",\n  \"mat_khau\": \"{{password}}\",\n  \"ho_ten\": \"Nguyễn Văn Test\",\n  \"tuoi\": 22\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/auth/register",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "auth",
+                "register"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "R01 - Register with invalid data (400)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 400\", () => pm.response.to.have.status(400));",
+                  "const body = pm.response.json();",
+                  "pm.test(\"Response follows the contract\", () => {",
+                  "  pm.expect(body.statusCode).to.eql(400);",
+                  "  pm.expect(body.message).to.be.a(\"string\").and.not.empty;",
+                  "});",
+                  "pm.test(\"Error points to email\", () => {",
+                  "  pm.expect(body.errors.map((error) => error.field)).to.include(\"email\");",
+                  "});",
+                  "pm.test(\"Error points to mat_khau\", () => {",
+                  "  pm.expect(body.errors.map((error) => error.field)).to.include(\"mat_khau\");",
+                  "});",
+                  "pm.test(\"Error points to ho_ten\", () => {",
+                  "  pm.expect(body.errors.map((error) => error.field)).to.include(\"ho_ten\");",
+                  "});",
+                  "pm.test(\"Error points to tuoi\", () => {",
+                  "  pm.expect(body.errors.map((error) => error.field)).to.include(\"tuoi\");",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "auth": {
+              "type": "noauth"
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"not-an-email\",\n  \"mat_khau\": \"123\",\n  \"tuoi\": 0\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/auth/register",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "auth",
+                "register"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "R02 - Login with a wrong password (401)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 401\", () => pm.response.to.have.status(401));",
+                  "const body = pm.response.json();",
+                  "pm.test(\"Response follows the contract\", () => {",
+                  "  pm.expect(body.statusCode).to.eql(401);",
+                  "  pm.expect(body.message).to.be.a(\"string\").and.not.empty;",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "auth": {
+              "type": "noauth"
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"{{email}}\",\n  \"mat_khau\": \"wrong-password\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/auth/login",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "auth",
+                "login"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "R02 - Login",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 200\", () => pm.response.to.have.status(200));",
+                  "const body = pm.response.json();",
+                  "pm.test(\"Response follows the contract\", () => {",
+                  "  pm.expect(body.statusCode).to.eql(200);",
+                  "  pm.expect(body.message).to.be.a(\"string\").and.not.empty;",
+                  "});",
+                  "pm.test(\"Token is returned\", () => {",
+                  "  pm.expect(body.data.accessToken).to.be.a(\"string\").and.not.empty;",
+                  "});",
+                  "pm.collectionVariables.set(\"accessToken\", body.data.accessToken);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "auth": {
+              "type": "noauth"
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"{{email}}\",\n  \"mat_khau\": \"{{password}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/auth/login",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "auth",
+                "login"
+              ]
+            },
+            "description": "Saves accessToken for all later requests."
+          },
+          "response": []
+        },
+        {
+          "name": "N01 - Request without a token (401)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 401\", () => pm.response.to.have.status(401));",
+                  "const body = pm.response.json();",
+                  "pm.test(\"Response follows the contract\", () => {",
+                  "  pm.expect(body.statusCode).to.eql(401);",
+                  "  pm.expect(body.message).to.be.a(\"string\").and.not.empty;",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "auth": {
+              "type": "noauth"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/images",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "images"
+              ]
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "2. Add image",
+      "item": [
+        {
+          "name": "R13 - Add an image",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 201\", () => pm.response.to.have.status(201));",
+                  "const body = pm.response.json();",
+                  "pm.test(\"Response follows the contract\", () => {",
+                  "  pm.expect(body.statusCode).to.eql(201);",
+                  "  pm.expect(body.message).to.be.a(\"string\").and.not.empty;",
+                  "});",
+                  "pm.test(\"Image is returned with its creator\", () => {",
+                  "  pm.expect(body.data.ten_hinh).to.eql(\"Cà phê sáng\");",
+                  "  pm.expect(body.data.duong_dan).to.match(/^\\/images\\/.+\\.png$/);",
+                  "  pm.expect(body.data.nguoi_dung.ho_ten).to.eql(\"Nguyễn Văn Test\");",
+                  "});",
+                  "pm.collectionVariables.set(\"hinhId\", body.data.hinh_id);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "hinh_anh",
+                  "type": "file",
+                  "src": "sample-image.png"
+                },
+                {
+                  "key": "ten_hinh",
+                  "value": "Cà phê sáng",
+                  "type": "text"
+                },
+                {
+                  "key": "mo_ta",
+                  "value": "Ảnh thử từ Postman",
+                  "type": "text"
+                }
+              ]
+            },
+            "url": {
+              "raw": "{{baseUrl}}/images",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "images"
+              ]
+            },
+            "description": "Saves hinhId for later requests. Needs the working directory set to the postman folder, see the README."
+          },
+          "response": []
+        },
+        {
+          "name": "R13 - Add an image without a file (400)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 400\", () => pm.response.to.have.status(400));",
+                  "const body = pm.response.json();",
+                  "pm.test(\"Response follows the contract\", () => {",
+                  "  pm.expect(body.statusCode).to.eql(400);",
+                  "  pm.expect(body.message).to.be.a(\"string\").and.not.empty;",
+                  "});",
+                  "pm.test(\"Error points to hinh_anh\", () => {",
+                  "  pm.expect(body.errors.map((error) => error.field)).to.include(\"hinh_anh\");",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "ten_hinh",
+                  "value": "Không có file",
+                  "type": "text"
+                }
+              ]
+            },
+            "url": {
+              "raw": "{{baseUrl}}/images",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "images"
+              ]
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "3. Home page",
+      "item": [
+        {
+          "name": "R03 - List images",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 200\", () => pm.response.to.have.status(200));",
+                  "const body = pm.response.json();",
+                  "pm.test(\"Response follows the contract\", () => {",
+                  "  pm.expect(body.statusCode).to.eql(200);",
+                  "  pm.expect(body.message).to.be.a(\"string\").and.not.empty;",
+                  "});",
+                  "pm.test(\"Data is paginated\", () => {",
+                  "  pm.expect(body.data.items).to.be.an(\"array\");",
+                  "  pm.expect(body.data.pagination).to.have.all.keys(\"page\", \"pageSize\", \"totalItems\", \"totalPages\");",
+                  "});",
+                  "pm.test(\"List contains the new image\", () => {",
+                  "  const ids = body.data.items.map((item) => item.hinh_id);",
+                  "  pm.expect(ids).to.include(Number(pm.collectionVariables.get(\"hinhId\")));",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/images?page=1&pageSize=20",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "images"
+              ],
+              "query": [
+                {
+                  "key": "page",
+                  "value": "1"
+                },
+                {
+                  "key": "pageSize",
+                  "value": "20"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "R04 - Search images by name",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 200\", () => pm.response.to.have.status(200));",
+                  "const body = pm.response.json();",
+                  "pm.test(\"Response follows the contract\", () => {",
+                  "  pm.expect(body.statusCode).to.eql(200);",
+                  "  pm.expect(body.message).to.be.a(\"string\").and.not.empty;",
+                  "});",
+                  "pm.test(\"Data is paginated\", () => {",
+                  "  pm.expect(body.data.items).to.be.an(\"array\");",
+                  "  pm.expect(body.data.pagination).to.have.all.keys(\"page\", \"pageSize\", \"totalItems\", \"totalPages\");",
+                  "});",
+                  "pm.test(\"List contains the new image\", () => {",
+                  "  const ids = body.data.items.map((item) => item.hinh_id);",
+                  "  pm.expect(ids).to.include(Number(pm.collectionVariables.get(\"hinhId\")));",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/images/search?ten_hinh=ca phe&page=1&pageSize=50",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "images",
+                "search"
+              ],
+              "query": [
+                {
+                  "key": "ten_hinh",
+                  "value": "ca phe"
+                },
+                {
+                  "key": "page",
+                  "value": "1"
+                },
+                {
+                  "key": "pageSize",
+                  "value": "50"
+                }
+              ]
+            },
+            "description": "Ignores case and accents: \"ca phe\" finds \"Cà phê sáng\"."
+          },
+          "response": []
+        },
+        {
+          "name": "R04 - Search without a keyword (400)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 400\", () => pm.response.to.have.status(400));",
+                  "const body = pm.response.json();",
+                  "pm.test(\"Response follows the contract\", () => {",
+                  "  pm.expect(body.statusCode).to.eql(400);",
+                  "  pm.expect(body.message).to.be.a(\"string\").and.not.empty;",
+                  "});",
+                  "pm.test(\"Error points to ten_hinh\", () => {",
+                  "  pm.expect(body.errors.map((error) => error.field)).to.include(\"ten_hinh\");",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/images/search?ten_hinh=",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "images",
+                "search"
+              ],
+              "query": [
+                {
+                  "key": "ten_hinh",
+                  "value": ""
+                }
+              ]
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "4. Image detail",
+      "item": [
+        {
+          "name": "R05 - Get image and creator",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 200\", () => pm.response.to.have.status(200));",
+                  "const body = pm.response.json();",
+                  "pm.test(\"Response follows the contract\", () => {",
+                  "  pm.expect(body.statusCode).to.eql(200);",
+                  "  pm.expect(body.message).to.be.a(\"string\").and.not.empty;",
+                  "});",
+                  "pm.test(\"Creator is included without the email\", () => {",
+                  "  pm.expect(body.data.hinh_id).to.eql(Number(pm.collectionVariables.get(\"hinhId\")));",
+                  "  pm.expect(body.data.nguoi_dung).to.have.all.keys(\"nguoi_dung_id\", \"ho_ten\", \"anh_dai_dien\");",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/images/{{hinhId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "images",
+                "{{hinhId}}"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "R05 - Get an image with an invalid id (400)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 400\", () => pm.response.to.have.status(400));",
+                  "const body = pm.response.json();",
+                  "pm.test(\"Response follows the contract\", () => {",
+                  "  pm.expect(body.statusCode).to.eql(400);",
+                  "  pm.expect(body.message).to.be.a(\"string\").and.not.empty;",
+                  "});",
+                  "pm.test(\"Error points to hinh_id\", () => {",
+                  "  pm.expect(body.errors.map((error) => error.field)).to.include(\"hinh_id\");",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/images/abc",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "images",
+                "abc"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "R08 - Add a comment",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 201\", () => pm.response.to.have.status(201));",
+                  "const body = pm.response.json();",
+                  "pm.test(\"Response follows the contract\", () => {",
+                  "  pm.expect(body.statusCode).to.eql(201);",
+                  "  pm.expect(body.message).to.be.a(\"string\").and.not.empty;",
+                  "});",
+                  "pm.test(\"Comment is returned\", () => {",
+                  "  pm.expect(body.data.noi_dung).to.eql(\"Ảnh đẹp quá!\");",
+                  "  pm.expect(body.data.hinh_id).to.eql(Number(pm.collectionVariables.get(\"hinhId\")));",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"noi_dung\": \"Ảnh đẹp quá!\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/images/{{hinhId}}/comments",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "images",
+                "{{hinhId}}",
+                "comments"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "R08 - Add an empty comment (400)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 400\", () => pm.response.to.have.status(400));",
+                  "const body = pm.response.json();",
+                  "pm.test(\"Response follows the contract\", () => {",
+                  "  pm.expect(body.statusCode).to.eql(400);",
+                  "  pm.expect(body.message).to.be.a(\"string\").and.not.empty;",
+                  "});",
+                  "pm.test(\"Error points to noi_dung\", () => {",
+                  "  pm.expect(body.errors.map((error) => error.field)).to.include(\"noi_dung\");",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"noi_dung\": \"   \"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/images/{{hinhId}}/comments",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "images",
+                "{{hinhId}}",
+                "comments"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "R06 - List comments",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 200\", () => pm.response.to.have.status(200));",
+                  "const body = pm.response.json();",
+                  "pm.test(\"Response follows the contract\", () => {",
+                  "  pm.expect(body.statusCode).to.eql(200);",
+                  "  pm.expect(body.message).to.be.a(\"string\").and.not.empty;",
+                  "});",
+                  "pm.test(\"Data is paginated\", () => {",
+                  "  pm.expect(body.data.items).to.be.an(\"array\");",
+                  "  pm.expect(body.data.pagination).to.have.all.keys(\"page\", \"pageSize\", \"totalItems\", \"totalPages\");",
+                  "});",
+                  "pm.test(\"The new comment is first\", () => {",
+                  "  pm.expect(body.data.pagination.totalItems).to.eql(1);",
+                  "  pm.expect(body.data.items[0].noi_dung).to.eql(\"Ảnh đẹp quá!\");",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/images/{{hinhId}}/comments",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "images",
+                "{{hinhId}}",
+                "comments"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "R07 - Check saved, before saving",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 200\", () => pm.response.to.have.status(200));",
+                  "const body = pm.response.json();",
+                  "pm.test(\"Response follows the contract\", () => {",
+                  "  pm.expect(body.statusCode).to.eql(200);",
+                  "  pm.expect(body.message).to.be.a(\"string\").and.not.empty;",
+                  "});",
+                  "pm.test(\"da_luu is false\", () => {",
+                  "  pm.expect(body.data).to.eql({ hinh_id: Number(pm.collectionVariables.get(\"hinhId\")), da_luu: false });",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/images/{{hinhId}}/saved",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "images",
+                "{{hinhId}}",
+                "saved"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "E01 - Save image",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 200\", () => pm.response.to.have.status(200));",
+                  "const body = pm.response.json();",
+                  "pm.test(\"Response follows the contract\", () => {",
+                  "  pm.expect(body.statusCode).to.eql(200);",
+                  "  pm.expect(body.message).to.be.a(\"string\").and.not.empty;",
+                  "});",
+                  "pm.test(\"da_luu is true\", () => {",
+                  "  pm.expect(body.data).to.eql({ hinh_id: Number(pm.collectionVariables.get(\"hinhId\")), da_luu: true });",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/images/{{hinhId}}/saved",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "images",
+                "{{hinhId}}",
+                "saved"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "R07 - Check saved, after saving",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 200\", () => pm.response.to.have.status(200));",
+                  "const body = pm.response.json();",
+                  "pm.test(\"Response follows the contract\", () => {",
+                  "  pm.expect(body.statusCode).to.eql(200);",
+                  "  pm.expect(body.message).to.be.a(\"string\").and.not.empty;",
+                  "});",
+                  "pm.test(\"da_luu is true\", () => {",
+                  "  pm.expect(body.data).to.eql({ hinh_id: Number(pm.collectionVariables.get(\"hinhId\")), da_luu: true });",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/images/{{hinhId}}/saved",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "images",
+                "{{hinhId}}",
+                "saved"
+              ]
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "5. Image management",
+      "item": [
+        {
+          "name": "R09 - Get user information",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 200\", () => pm.response.to.have.status(200));",
+                  "const body = pm.response.json();",
+                  "pm.test(\"Response follows the contract\", () => {",
+                  "  pm.expect(body.statusCode).to.eql(200);",
+                  "  pm.expect(body.message).to.be.a(\"string\").and.not.empty;",
+                  "});",
+                  "pm.test(\"Profile belongs to the logged in user\", () => {",
+                  "  pm.expect(body.data.email).to.eql(pm.collectionVariables.get(\"email\"));",
+                  "  pm.expect(body.data).to.not.have.property(\"mat_khau\");",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/users/me",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "users",
+                "me"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "R10 - List saved images",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 200\", () => pm.response.to.have.status(200));",
+                  "const body = pm.response.json();",
+                  "pm.test(\"Response follows the contract\", () => {",
+                  "  pm.expect(body.statusCode).to.eql(200);",
+                  "  pm.expect(body.message).to.be.a(\"string\").and.not.empty;",
+                  "});",
+                  "pm.test(\"Data is paginated\", () => {",
+                  "  pm.expect(body.data.items).to.be.an(\"array\");",
+                  "  pm.expect(body.data.pagination).to.have.all.keys(\"page\", \"pageSize\", \"totalItems\", \"totalPages\");",
+                  "});",
+                  "pm.test(\"List contains the new image\", () => {",
+                  "  const ids = body.data.items.map((item) => item.hinh_id);",
+                  "  pm.expect(ids).to.include(Number(pm.collectionVariables.get(\"hinhId\")));",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/users/me/saved-images",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "users",
+                "me",
+                "saved-images"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "R11 - List created images",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 200\", () => pm.response.to.have.status(200));",
+                  "const body = pm.response.json();",
+                  "pm.test(\"Response follows the contract\", () => {",
+                  "  pm.expect(body.statusCode).to.eql(200);",
+                  "  pm.expect(body.message).to.be.a(\"string\").and.not.empty;",
+                  "});",
+                  "pm.test(\"Data is paginated\", () => {",
+                  "  pm.expect(body.data.items).to.be.an(\"array\");",
+                  "  pm.expect(body.data.pagination).to.have.all.keys(\"page\", \"pageSize\", \"totalItems\", \"totalPages\");",
+                  "});",
+                  "pm.test(\"List contains the new image\", () => {",
+                  "  const ids = body.data.items.map((item) => item.hinh_id);",
+                  "  pm.expect(ids).to.include(Number(pm.collectionVariables.get(\"hinhId\")));",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/users/me/created-images",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "users",
+                "me",
+                "created-images"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "E02 - Unsave image",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 200\", () => pm.response.to.have.status(200));",
+                  "const body = pm.response.json();",
+                  "pm.test(\"Response follows the contract\", () => {",
+                  "  pm.expect(body.statusCode).to.eql(200);",
+                  "  pm.expect(body.message).to.be.a(\"string\").and.not.empty;",
+                  "});",
+                  "pm.test(\"da_luu is false\", () => {",
+                  "  pm.expect(body.data).to.eql({ hinh_id: Number(pm.collectionVariables.get(\"hinhId\")), da_luu: false });",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/images/{{hinhId}}/saved",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "images",
+                "{{hinhId}}",
+                "saved"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "R10 - List saved images, after unsaving",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 200\", () => pm.response.to.have.status(200));",
+                  "const body = pm.response.json();",
+                  "pm.test(\"Response follows the contract\", () => {",
+                  "  pm.expect(body.statusCode).to.eql(200);",
+                  "  pm.expect(body.message).to.be.a(\"string\").and.not.empty;",
+                  "});",
+                  "pm.test(\"List does not contain the new image\", () => {",
+                  "  const ids = body.data.items.map((item) => item.hinh_id);",
+                  "  pm.expect(ids).not.to.include(Number(pm.collectionVariables.get(\"hinhId\")));",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/users/me/saved-images",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "users",
+                "me",
+                "saved-images"
+              ]
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "6. Edit profile",
+      "item": [
+        {
+          "name": "R14 - Update name, age and avatar",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 200\", () => pm.response.to.have.status(200));",
+                  "const body = pm.response.json();",
+                  "pm.test(\"Response follows the contract\", () => {",
+                  "  pm.expect(body.statusCode).to.eql(200);",
+                  "  pm.expect(body.message).to.be.a(\"string\").and.not.empty;",
+                  "});",
+                  "pm.test(\"Profile is updated\", () => {",
+                  "  pm.expect(body.data.ho_ten).to.eql(\"Trần Thị Test\");",
+                  "  pm.expect(body.data.tuoi).to.eql(25);",
+                  "  pm.expect(body.data.anh_dai_dien).to.match(/^\\/images\\/.+\\.png$/);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [],
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "ho_ten",
+                  "value": "Trần Thị Test",
+                  "type": "text"
+                },
+                {
+                  "key": "tuoi",
+                  "value": "25",
+                  "type": "text"
+                },
+                {
+                  "key": "anh_dai_dien",
+                  "type": "file",
+                  "src": "sample-image.png"
+                }
+              ]
+            },
+            "url": {
+              "raw": "{{baseUrl}}/users/me",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "users",
+                "me"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "R14 - Update with an invalid age (400)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 400\", () => pm.response.to.have.status(400));",
+                  "const body = pm.response.json();",
+                  "pm.test(\"Response follows the contract\", () => {",
+                  "  pm.expect(body.statusCode).to.eql(400);",
+                  "  pm.expect(body.message).to.be.a(\"string\").and.not.empty;",
+                  "});",
+                  "pm.test(\"Error points to tuoi\", () => {",
+                  "  pm.expect(body.errors.map((error) => error.field)).to.include(\"tuoi\");",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [],
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "ho_ten",
+                  "value": "Trần Thị Test",
+                  "type": "text"
+                },
+                {
+                  "key": "tuoi",
+                  "value": "200",
+                  "type": "text"
+                }
+              ]
+            },
+            "url": {
+              "raw": "{{baseUrl}}/users/me",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "users",
+                "me"
+              ]
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "7. Delete image",
+      "item": [
+        {
+          "name": "R12 - Delete the created image",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 200\", () => pm.response.to.have.status(200));",
+                  "const body = pm.response.json();",
+                  "pm.test(\"Response follows the contract\", () => {",
+                  "  pm.expect(body.statusCode).to.eql(200);",
+                  "  pm.expect(body.message).to.be.a(\"string\").and.not.empty;",
+                  "});",
+                  "pm.test(\"Deleted id is returned\", () => {",
+                  "  pm.expect(body.data).to.eql({ hinh_id: Number(pm.collectionVariables.get(\"hinhId\")) });",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/images/{{hinhId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "images",
+                "{{hinhId}}"
+              ]
+            },
+            "description": "Deletes only the image created in this run."
+          },
+          "response": []
+        },
+        {
+          "name": "R12 - Delete the image again (404)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 404\", () => pm.response.to.have.status(404));",
+                  "const body = pm.response.json();",
+                  "pm.test(\"Response follows the contract\", () => {",
+                  "  pm.expect(body.statusCode).to.eql(404);",
+                  "  pm.expect(body.message).to.be.a(\"string\").and.not.empty;",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/images/{{hinhId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "images",
+                "{{hinhId}}"
+              ]
+            }
+          },
+          "response": []
+        }
+      ]
+    }
+  ],
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:3000/api",
+      "type": "string"
+    },
+    {
+      "key": "email",
+      "value": "",
+      "type": "string",
+      "description": "Generated by R01 - Register"
+    },
+    {
+      "key": "password",
+      "value": "matkhau123",
+      "type": "string"
+    },
+    {
+      "key": "accessToken",
+      "value": "",
+      "type": "string",
+      "description": "Saved by R02 - Login"
+    },
+    {
+      "key": "hinhId",
+      "value": "",
+      "type": "string",
+      "description": "Saved by R13 - Add an image"
+    }
+  ]
+}

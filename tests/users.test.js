@@ -144,6 +144,15 @@ test("sửa hồ sơ sai trả 400, giữ nguyên hồ sơ và ảnh cũ", async
   assert.deepEqual(listUploads().map((name) => `/images/${name}`), [before.anh_dai_dien]);
 });
 
+test("ảnh đại diện quá 20MB trả 413 và giữ ảnh cũ", async () => {
+  await putAvatar();
+  const { anh_dai_dien } = await me(an.token);
+  const content = Buffer.alloc(20 * 1024 * 1024 + 1);
+  PNG.copy(content);
+  assert.equal((await putAvatar(content)).status, 413);
+  assert.deepEqual(listUploads().map((name) => `/images/${name}`), [anh_dai_dien]);
+});
+
 test("ghi database lỗi thì xóa file mới và giữ ảnh cũ", async (t) => {
   await putAvatar();
   const { anh_dai_dien } = await me(an.token);
