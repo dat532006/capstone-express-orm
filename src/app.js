@@ -3,6 +3,8 @@ import express from "express";
 import helmet from "helmet";
 import { env } from "./common/env.js";
 import { errorHandler, notFoundHandler } from "./middlewares/error-handler.js";
+import { authRouter } from "./modules/auth/auth.router.js";
+import { usersRouter } from "./modules/users/users.router.js";
 
 export const app = express();
 
@@ -12,6 +14,9 @@ app.use(cors());
 app.use(express.json({ limit: "100kb" }));
 
 app.use("/images", express.static(env.UPLOAD_DIR, { index: false }));
+
+app.use("/api/auth", authRouter);
+app.use("/api/users", usersRouter);
 
 app.use(notFoundHandler);
 app.use(errorHandler);
