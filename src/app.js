@@ -4,6 +4,7 @@ import helmet from "helmet";
 import { env } from "./common/env.js";
 import { errorHandler, notFoundHandler } from "./middlewares/error-handler.js";
 import { authRouter } from "./modules/auth/auth.router.js";
+import { imagesRouter } from "./modules/images/images.router.js";
 import { usersRouter } from "./modules/users/users.router.js";
 
 export const app = express();
@@ -17,6 +18,7 @@ app.use("/images", express.static(env.UPLOAD_DIR, { index: false }));
 
 app.use("/api/auth", authRouter);
 app.use("/api/users", usersRouter);
+app.use("/api/images", imagesRouter);
 
 app.use(notFoundHandler);
 app.use(errorHandler);
