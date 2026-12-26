@@ -7,6 +7,7 @@ Back End API for a Pinterest-style image sharing app: register, log in, upload a
 ## Live demo
 
 - Website: <https://capstone-express-orm-alpha.vercel.app>
+- Video (90 seconds, Vietnamese captions): <https://youtu.be/aFA5gXbV8WA>
 - API: `https://capstone-express-orm-zwmx.onrender.com/api`
 
 Log in with a [sample account](#sample-accounts). The API runs on a free server that sleeps when nobody uses it, so the first request can take about one minute. Uploaded images are lost when that server restarts.
